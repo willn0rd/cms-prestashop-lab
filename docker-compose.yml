@@ -19,10 +19,9 @@ services:
       DB_USER: ps
       DB_PASSWD: haslo1234
       PS_INSTALL_AUTO: "1"
-      PS_DOMAIN: ${CODESPACE_NAME}-8080.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+      PS_DOMAIN: fantastic-guide-9wr4r4qqxj7c776q-8080.app.github.dev
       PS_ENABLE_SSL: "1"
       PS_LANGUAGE: pl
       PS_COUNTRY: PL
-      PS_FOLDER_ADMIN: admin-lab
-      ADMIN_MAIL: mwarszawski@edu.cdv.pl
+      ADMIN_MAIL: mwarszawski@edu.cdv.pl 
       ADMIN_PASSWD: haslo1234
