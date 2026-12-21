@@ -1,0 +1,19 @@
+<table>
+<caption>WooCommerce vs PrestaShop 9 – porównanie (MP3)</caption>
+<thead>
+<tr><th scope="col">Kryterium</th><th scope="col">WooCommerce</th>
+<th scope="col">PrestaShop 9</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Architektura</th><td>Wtyczka WordPressa</td>
+<td>Samodzielna aplikacja (Symfony 6.4)</td></tr>
+<tr><th scope="row">Środowisko lab</th><td>Playground</td>
+<td>Codespaces + Docker</td></tr>
+<tr><th scope="row">Warianty produktu</th><td>Produkty wariantowe (variable) na bazie atrybutów; każdy wariant ma własną cenę, SKU i stan</td><td>Produkty z kombinacjami; generowanie kombinacji z atrybutów, osobne SKU, ceny i stany magazynowe</td></tr>
+<tr><th scope="row">Motyw / checkout</th><td>Blokowy edytor WordPressa (Gutenberg) – koszyk i checkout to edytowalne bloki</td><td>Domyślny motyw Hummingbird (Bootstrap 5) z klasycznym, wielokrokowym checkoutem</td></tr>
+<tr><th scope="row">API</th><td>Publiczne Store API (/wp-json/wc/store/v1/products) oraz REST API</td><td>Nowe Admin API oparte na API Platform (JSON-LD, GraphQL, JSON:API)</td></tr>
+<tr><th scope="row">Rozszerzenia i koszty</th><td>Darmowy rdzeń i baza; duży wybór bezpłatnych wtyczek na wordpress.org, płatne dodatki za funkcje zaawansowane</td><td>Darmowy rdzeń; wiele funkcji sklepowych w standardzie, ale płatne moduły w oficjalnym sklepie Addons</td></tr>
+<tr><th scope="row">Treści / blog</th><td>Natywny, bardzo wygodny edytor blogowy i strony CMS (WordPress to pierwotnie system treści)</td><td>Podstawowe strony CMS (regulamin, polityka); brak natywnego rozbudowanego bloga bez modułów</td></tr>
+<tr><th scope="row">Wymagania serwera</th><td>Niskie – działa na typowym hostingu współdzielonym z PHP i MySQL/MariaDB (oraz w Playground)</td><td>Wyższe – wymaga dedykowanego środowiska PHP 8.1+, MariaDB/MySQL oraz większych zasobów pod Symfony</td></tr>
+</tbody>
+</table>
