@@ -1,3 +1,5 @@
+#!/bin/bash
+
 STAMP=$(date +%Y%m%d-%H%M)
 mkdir -p backup
 
