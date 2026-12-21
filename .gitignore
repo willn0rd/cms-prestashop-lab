@@ -1,0 +1,24 @@
+cat <<'EOF' >> .gitignore
+
+.env
+*.env
+
+*.sql
+*.sql.gz
+*.tar.gz
+*.zip
+backup*/
+
+zap-raport*.txt
+zap-report/
+zap*.html
+zap*.md
+
+*.log
+var/logs/
+var/cache/
+
+.DS_Store
+Thumbs.db
+.vscode/
+EOF
