@@ -12,3 +12,6 @@ docker compose exec -T shop tar xzf - -C /var/www/html < backup/NAZWA_PLIKU.tar.
 
 # 5. Koniec pomiaru czasu RTO
 date
+
+# db-20261221-1214.sql
+# files-20261221-1214.tar.gz
