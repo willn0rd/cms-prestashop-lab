@@ -8,11 +8,13 @@ cat <<'EOF' >> .gitignore
 *.tar.gz
 *.zip
 backup*/
+/backup/*
 
 zap-raport*.txt
 zap-report/
 zap*.html
 zap*.md
+zap.yaml
 
 *.log
 var/logs/
