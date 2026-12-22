@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Raport z audytu bezpieczeństwa sklepu</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1f2937; line-height: 1.42; max-width: 920px; margin: 20px auto; padding: 0 20px; font-size: 12.5px; }
+    h1 { color: #0f3d4c; border-bottom: 3px solid #0f766e; padding-bottom: 6px; margin-bottom: 6px; font-size: 20px; }
+    h2 { color: #0f3d4c; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin-top: 18px; margin-bottom: 8px; font-size: 15px; }
+    h3 { color: #0f3d4c; margin: 12px 0 4px; font-size: 12.5px; }
+    .meta { color: #475569; margin: 0 0 14px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 11px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; vertical-align: top; }
+    th { background: #e6f4f1; color: #0f3d4c; }
+    tr { page-break-inside: avoid; }
+    .prio-kryt { color: #991b1b; font-weight: bold; }
+    .prio-wys { color: #c2410c; font-weight: bold; }
+    .prio-sre { color: #a16207; font-weight: bold; }
+    .prio-nis { color: #1d4ed8; font-weight: bold; }
+    .prio-inf { color: #475569; font-weight: bold; }
+    .ok { color: #15803d; font-weight: bold; }
+    .todo { color: #b91c1c; font-weight: bold; }
+    .warn { color: #a16207; font-weight: bold; }
+    pre { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 10.5px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 10px; }
+    code { font-family: Consolas, monospace; font-size: 10.5px; background: #f1f5f9; padding: 0 3px; }
+    ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    .note { background: #f8fafc; border-left: 3px solid #0f766e; padding: 7px 10px; font-size: 11.5px; margin: 8px 0; }
+    @media print {
+      @page { size: A4; margin: 14mm 12mm; }
+      body { margin: 0; padding: 0; max-width: none; font-size: 10.8px; }
+      h2 { page-break-after: avoid; }
+      pre { page-break-inside: avoid; font-size: 9.5px; }
+      table { font-size: 9.8px; }
+      th, td { padding: 5px 6px; }
+    }
+  </style>
+</head>
+<body>
+<article lang="pl">
+  <h1>Raport z audytu bezpieczeństwa sklepu projektowego</h1>
+  <p class="meta"><strong>Autor:</strong> Mateusz Warszawski &nbsp;|&nbsp; <strong>Data:</strong> 22.12.2026 &nbsp;|&nbsp; <strong>Wersja:</strong> 1.0</p>
+
+  <h2>1. Zakres i zgoda</h2>
+  <p><strong>Adres środowiska:</strong> <code>https://fantastic-guide-9wr4r4qqxj7c776q-8080.app.github.dev/index.php</code> (GitHub Codespaces, środowisko lokalne; tunel deweloperski: <code>fantastic-guide-9wr4r4qqxj7c776q-8080.app.github.dev</code>).<br>
+  <strong>Platforma i wersje:</strong> PrestaShop (obraz <code>prestashop-lab:9.0</code>, dokładna wersja panelu: 9.0.3), baza danych MariaDB 11 (obraz <code>mariadb:11</code>), Apache z aktywnym modułem <code>mod_headers</code>, Docker Compose (usługi <code>shop</code>, <code>db</code>).<br>
+  <strong>Zakres testów:</strong> pasywny skan OWASP ZAP Baseline (G1), porównanie nagłówków bezpieczeństwa HTTP przed i po konfiguracji (G2), ręczny przegląd wg listy kontrolnej OWASP Top 10 (2025), weryfikacja minimum RODO oraz przegląd licencji zdjęć i fontów (G3).<br>
+  <strong>Poza zakresem:</strong> testy obciążeniowe (DoS), aktywne ataki destrukcyjne, testy infrastruktury chmurowej i zewnętrznych bramek płatności oraz scenariusz dwóch kont (zadanie rozszerzone B1).<br>
+  <strong>Zgoda:</strong> audyt wykonano wyłącznie na własnym środowisku laboratoryjnym (właściciel: Mateusz Warszawski).</p>
+
+  <h2>2. Metoda</h2>
+  <p>Prace przeprowadzono w pięciu etapach: (1) określenie zakresu i zgody, (2) skan automatyczny narzędziem <strong>OWASP ZAP Baseline</strong> (<code>zap-raport-po.txt</code>) oraz pomiar nagłówków przez <code>curl -sI</code> i żądanie <code>GET</code> (<code>curl -sD -</code>), (3) ręczna weryfikacja kandydatów na znaleziska oraz testy według <strong>OWASP Top 10 (2025)</strong> (kontrola dostępu A01, XSS/SQLi, błędna konfiguracja, podatne komponenty), (4) przegląd zgodności z <strong>RODO</strong> (polityka prywatności, cookies i skrypty przed zgodą w DevTools, obsługa praw osób, umowy powierzenia, szkic RCP) oraz prawem autorskim (zdjęcia, fonty), (5) nadanie priorytetów ryzyka (Krytyczny / Wysoki / Średni / Niski) i przygotowanie planu działań.</p>
+
+  <h2>3. Podsumowanie dla zarządu</h2>
+  <p>Przeprowadzony audyt sklepu projektowego nie wykazał krytycznych luk technicznych w skanie automatycznym OWASP ZAP (<code>FAIL-NEW: 0</code>, <code>WARN-NEW: 8</code>, <code>PASS: 60</code>), a testy ręczne potwierdziły dobrą ochronę przed XSS/SQLi w wyszukiwarce, formularzu kontaktowym i komentarzach oraz poprawną konfigurację podstawową (<code>_PS_MODE_DEV_ = false</code>, blokada listowania katalogów, brak domyślnych kont pracowników). Główne ryzyko stanowi <strong>1 znalezisko wysokiego priorytetu</strong> (wykorzystanie zdjęć produktów pobranych z internetu bez zgody) oraz <strong>3 znaleziska średniego priorytetu</strong> (brak tokena CSRF w formularzu newslettera, niepełna polityka <code>CSP-Report-Only</code> bez <code>form-action 'self'</code> oraz brak banera zgód cookies). Pozostałe pozycje mają priorytet niski lub stanowią poprawki zrealizowane i kontrole pozytywne. Przed publikacją sklepu w sieci produkcyjnej konieczna jest przede wszystkim wymiana zdjęć produktów oraz domknięcie konfiguracji CSP, CSRF i mechanizmu zgód cookies.</p>
+
+  <h2>4. Znaleziska</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col" style="width:6%;">ID</th>
+        <th scope="col" style="width:31%;">Opis i dowód</th>
+        <th scope="col" style="width:15%;">Kategoria OWASP / obszar</th>
+        <th scope="col" style="width:10%;">Priorytet</th>
+        <th scope="col" style="width:26%;">Rekomendacja</th>
+        <th scope="col" style="width:12%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>F-01</strong></td>
+        <td><strong>Zdjęcia produktów bez licencji:</strong> wszystkie zdjęcia produktów zostały pobrane z internetu bez zgody autorów/producenta. Pozostałe grafiki są domyślnymi zasobami PrestaShop. Dowód: ręczny przegląd katalogu mediów (G3, pkt 15).</td>
+        <td>Zgodność prawna (prawo autorskie)</td>
+        <td class="prio-wys">Wysoki</td>
+        <td>Natychmiast zastąpić wszystkie zdjęcia produktów materiałami własnymi, na licencji komercyjnej (np. Unsplash/Pexels z zachowaniem warunków) lub wygenerowanymi w AI (z odpowiednim oznaczeniem).</td>
+        <td class="todo">Do naprawy</td>
+      </tr>
+      <tr>
+        <td><strong>F-02</strong></td>
+        <td><strong>Brak tokena CSRF w formularzu newslettera:</strong> formularz <code>POST</code> (<code>blockEmailSubscription_displayFooterBefore</code>) nie zawiera ukrytego pola <code>token</code> (w przeciwieństwie do formularzy koszyka). Dodatkowo brak checkboxa zgody marketingowej — jest tylko informacja o rezygnacji. Dowód: alert ZAP <code>[10202] x 1</code> potwierdzony przez <code>curl</code> na stronie głównej.</td>
+        <td>A01 Broken Access Control (CSRF)</td>
+        <td class="prio-sre">Średni</td>
+        <td>Dodać i walidować po stronie serwera token CSRF w module subskrypcji newslettera (albo użyć mechanizmu double opt-in z potwierdzeniem e-mail) oraz dodać dobrowolny checkbox zgody RODO.</td>
+        <td class="todo">Do naprawy</td>
+      </tr>
+      <tr>
+        <td><strong>F-03</strong></td>
+        <td><strong>Niepełny nagłówek CSP w trybie raportowania:</strong> aktualna polityka <code>Content-Security-Policy-Report-Only</code> nie definiuje <code>form-action 'self'</code> (obecnego na wcześniejszym zrzucie G2) oraz dopuszcza <code>'unsafe-inline'</code> i <code>'unsafe-eval'</code> w <code>script-src</code>. Dowód: alert ZAP <code>[10055] x 12</code> oraz zrzuty G2 (Załącznik B i C).</td>
+        <td>Security Misconfiguration</td>
+        <td class="prio-sre">Średni</td>
+        <td>Dopisać <code>form-action 'self'</code>, zebrać ewentualne naruszenia w konsoli przeglądarki na głównych ścieżkach sklepu, ograniczyć użycie <code>'unsafe-inline'</code>/<code>'unsafe-eval'</code> (gdzie pozwala na to motyw) i przełączyć nagłówek na egzekwowane <code>Content-Security-Policy</code>.</td>
+        <td class="todo">Do naprawy</td>
+      </tr>
+      <tr>
+        <td><strong>F-04</strong></td>
+        <td><strong>Brak banera zgód cookies:</strong> sklep nie wyświetla mechanizmu uzyskiwania i blokowania zgód na cookies inne niż niezbędne. Obecnie przed zgodą zapisywane są wyłącznie niezbędne ciasteczka techniczne (<code>PHPSESSID</code>, <code>PrestaSho...</code> oraz 2 techniczne cookies tunelu Codespaces). Dowód: zrzut DevTools <code>Application → Cookies</code> (G3, pkt 11).</td>
+        <td>Zgodność prawna (RODO)</td>
+        <td class="prio-sre">Średni</td>
+        <td>Przed wdrożeniem jakichkolwiek skryptów analitycznych lub marketingowych zainstalować i skonfigurować baner CMP blokujący ładowanie skryptów śledzących do czasu wyrażenia zgody przez użytkownika.</td>
+        <td class="todo">Do naprawy</td>
+      </tr>
+      <tr>
+        <td><strong>F-05</strong></td>
+        <td><strong>HSTS po zwykłym HTTP i brak opcjonalnego COEP:</strong> serwer wysyła <code>Strict-Transport-Security</code> również dla adresu <code>http://localhost:8080</code> (przeglądarka ignoruje go bez HTTPS). Skaner zgłosił też brak <code>Cross-Origin-Embedder-Policy</code>. Dowód: Załącznik C oraz alert ZAP <code>[90004] x 4</code>.</td>
+        <td>Security Misconfiguration</td>
+        <td class="prio-nis">Niski</td>
+        <td>Włączać HSTS dopiero na docelowym hostingu z pełnym HTTPS i przekierowaniem 301. Nagłówek COEP wdrożyć wyłącznie po weryfikacji, czy nie blokuje zewnętrznych zasobów i bramek płatności.</td>
+        <td class="todo">Do naprawy (produkcja)</td>
+      </tr>
+      <tr>
+        <td><strong>F-06</strong></td>
+        <td><strong>Rozbieżność alertów ZAP dot. nagłówków vs stan bieżący:</strong> ZAP zgłosił brak <code>X-Frame-Options</code> (<code>[10020] x 1</code>), <code>X-Content-Type-Options</code> (<code>[10021] x 1</code>) i <code>Permissions-Policy</code> (<code>[10063] x 1</code>) dla <code>http://localhost:8080</code>. Ręczna weryfikacja przez <code>curl</code> (<code>HEAD</code> i <code>GET</code>) potwierdziła, że wszystkie trzy nagłówki (oraz <code>Referrer-Policy</code>) są już obecne. Dowód: Załącznik A i C.</td>
+        <td>Security Misconfiguration</td>
+        <td class="prio-nis">Niski</td>
+        <td>Uruchomić ponowny skan ZAP Baseline po ostatecznej aktualizacji pliku <code>.htaccess</code> i restarcie kontenera <code>shop</code>, aby potwierdzić zniknięcie alertów z raportu automatycznego.</td>
+        <td class="ok">Zweryfikowane (obecne)</td>
+      </tr>
+      <tr>
+        <td><strong>F-07</strong></td>
+        <td><strong>Pozytywne wyniki przeglądu ręcznego (G3):</strong> wyłączony tryb debug (<code>_PS_MODE_DEV_ = false</code>, <code>_PS_ENV_ = 'prod'</code>); listowanie katalogów zablokowane (<code>/img/</code>, <code>/modules/</code>, <code>/themes/</code>, <code>/config/</code> → <code>403</code>, <code>/install/</code> → <code>404</code>, <code>/upload/</code> → <code>302</code> do <code>../</code>); brak domyślnych kont w <code>Zespół</code>; panel admina wymaga logowania; bezpieczne escapowanie <code>&lt;b&gt;testXSS&lt;/b&gt;</code> i obsługa <code>' OR '1'='1</code> w wyszukiwarce, formularzu i komentarzu po zatwierdzeniu; flagi <code>HttpOnly</code>, <code>Secure</code> i <code>SameSite=Lax</code> na cookies sklepu; tokeny CSRF w 5 formularzach koszyka.</td>
+        <td>A01 / Injection i XSS / Misconfiguration</td>
+        <td class="prio-inf">Informacyjny</td>
+        <td>Utrzymać obecną konfigurację; przy aktualizacjach motywu i modułów powtarzać szybkie testy XSS i sprawdzanie trybu debugowania oraz zachować moderację opinii produktów.</td>
+        <td class="ok">Kontrola pozytywna</td>
+      </tr>
+      <tr>
+        <td><strong>F-08</strong></td>
+        <td><strong>Test dostępu do cudzego zamówienia (A01):</strong>Test pozytywny, brak dostępu do innego zamówienia.</td>
+        <td>A01 Broken Access Control</td>
+        <td class="prio-inf">Informacyjny</td>
+        <td>Przed uruchomieniem produkcyjnym zweryfikować na dwóch niezależnych kontach klientów, że użytkownik nie ma wglądu w cudze zamówienia ani faktury po zmianie parametru ID w adresie URL.</td>
+        <td class="warn">Nie zweryfikowano</td>
+      </tr>
+      <tr>
+        <td><strong>F-09</strong></td>
+        <td><strong>Poprawka z laboratorium L7 (kopie zapasowe):</strong> Wdrożono procedurę backupu sklepu (wcześniejszy brak zabezpieczenia ciągłości działania). Dowód: dokumentacja w pliku <code>Raport MP3.pdf</code>.</td>
+        <td>Ciągłość działania / hardening (backup)</td>
+        <td class="prio-wys">Wysoki</td>
+        <td>Utrzymywać regularne kopie zapasowe bazy danych i plików oraz okresowo wykonywać test ich odtwarzania.</td>
+        <td class="ok">Naprawione (L7)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note"><strong>Pozostałe pozycje z raportu ZAP (informacyjne):</strong> alerty <code>[10049] Non-Storable Content x 6</code> (m.in. <code>/js/jquery/</code> → <code>403</code>) oraz <code>[10109] Modern Web Application x 1</code> nie stanowią podatności — są oczekiwane na dynamicznych stronach sklepu.</p>
+
+  <h2>5. Rekomendacje i plan działań</h2>
+  <ol>
+    <li><strong>Natychmiast (0–7 dni):</strong> wymiana wszystkich zdjęć produktów pobranych bez zgody na materiały z udokumentowaną licencją (F-01); uzupełnienie testu A01 na cudzym zamówieniu (F-08).</li>
+    <li><strong>Krótkoterminowo (2–4 tygodnie):</strong> dodanie ochrony CSRF i checkboxa zgody marketingowej w module newslettera (F-02); przywrócenie <code>form-action 'self'</code> w CSP i przejście z <code>Report-Only</code> na egzekwowanie (F-03); instalacja banera zgód cookies przed uruchomieniem analityki (F-04).</li>
+    <li><strong>Przed produkcją i utrzymanie ciągłe:</strong> wdrożenie certyfikatu TLS (HTTPS) i aktywnego HSTS dopiero na domenie produkcyjnej (F-05), ponowny skan ZAP w celu weryfikacji F-06, cotygodniowe aktualizacje PrestaShop i modułów (czas do masowego wykorzystania ujawnionej podatności liczy się w godzinach) oraz okresowe testowanie kopii zapasowych.</li>
+  </ol>
+
+  <h2>6. Zgodność: RODO, licencje, dostępność</h2>
+    <p><strong>Minimum RODO:</strong> Polityka prywatności: <strong class="ok">JEST</strong>. Baner cookies z blokadą skryptów przed zgodą: <strong class="todo">BRAK</strong> (obecnie brak wykrytych cookies śledzących; F-04). Narzędzia eksportu i usunięcia danych w koncie klienta: <strong class="ok">JEST</strong>.<br>
+    <strong>Lista dostawców do umów powierzenia (art. 28 RODO):</strong> W środowisku laboratoryjnym (GitHub Codespaces) nie podłączono jeszcze rzeczywistych dostawców produkcyjnych. Przed uruchomieniem sklepu należy wybrać konkretne podmioty i zawrzeć umowy powierzenia w kategoriach: dostawca hostingu/chmury, operator płatności online, firma kurierska, dostawca poczty elektronicznej / newslettera oraz biuro rachunkowe.</p>
+  <h3>Szkic rejestru czynności przetwarzania (RCP)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Czynność</th>
+        <th scope="col">Cel przetwarzania</th>
+        <th scope="col">Kategorie danych</th>
+        <th scope="col">Odbiorcy</th>
+        <th scope="col">Okres przechowywania</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Realizacja zamówień</td>
+        <td>Zawarcie i wykonanie umowy sprzedaży, obowiązki księgowo-podatkowe</td>
+        <td>Imię, nazwisko, adres dostawy, e-mail, telefon, historia zakupów</td>
+        <td>Hosting, operator płatności, firma kurierska, biuro rachunkowe</td>
+        <td>5 lat podatkowych (dokumentacja księgowa)</td>
+      </tr>
+      <tr>
+        <td>Konto klienta</td>
+        <td>Umożliwienie logowania, podglądu zamówień i obsługi danych</td>
+        <td>Imię, nazwisko, e-mail, skrót (hash) hasła, zapisane adresy</td>
+        <td>Dostawca hostingu</td>
+        <td>Do czasu usunięcia konta przez klienta</td>
+      </tr>
+      <tr>
+        <td>Formularz kontaktowy</td>
+        <td>Obsługa zapytań, reklamacji i zwrotów</td>
+        <td>Imię, e-mail, treść wiadomości</td>
+        <td>Dostawca hostingu / poczty</td>
+        <td>Do zakończenia sprawy (maks. 12 miesięcy)</td>
+      </tr>
+      <tr>
+        <td>Newsletter</td>
+        <td>Wysyłka informacji handlowych na podstawie zgody</td>
+        <td>Adres e-mail</td>
+        <td>Dostawca hostingu / systemu mailingowego</td>
+        <td>Do czasu wycofania zgody (wypisania się)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>Licencje i prawa autorskie:</strong><br>
+  &bull; <strong>Fonty (zweryfikowane w DevTools → Network → Font):</strong> <code>Inter</code> (pliki <code>inter-latin-400-normal</code> oraz <code>inter-latin-ext-400-normal</code>, polskie znaki) — licencja <strong>SIL Open Font License 1.1 (OFL)</strong>; <code>Material Icons</code> (<code>MaterialIcons-Regular</code>) — licencja <strong>Apache License 2.0</strong>. Obie licencje dopuszczają bezpłatne użycie komercyjne.<br>
+  &bull; <strong>Zdjęcia i grafiki:</strong> grafiki interfejsu/pozostałe pochodzą z domyślnego pakietu PrestaShop; <strong>wszystkie zdjęcia produktów zostały pobrane z internetu bez zgody</strong> — wymagana pełna wymiana przed publikacją sklepu (znalezisko F-01).<br>
+  &bull; <strong>Silnik:</strong> PrestaShop 9.0 (oprogramowanie open source).<br>
+  <p><strong>Dostępność (WCAG):</strong> Pełny audyt WCAG nie był przedmiotem laboratorium L8/G3. W trakcie przeglądu kodu strony głównej zaobserwowano poprawne atrybuty w wyszukiwarce (<code>aria-label="Search"</code>, <code>aria-hidden="true"</code> na ikonach Material Icons) oraz odwołanie <code>aria-labelledby</code> w formularzu newslettera. Zauważono natomiast mieszanie języka polskiego i angielskiego w komunikatach i przyciskach formularzy (np. <em>Search our catalog</em>, <em>Subscribe</em> obok polskiej informacji pod newsletterem). Przed uruchomieniem produkcyjnym należy wykonać osobny test kontrastu, nawigacji klawiaturą, poprawności etykiet oraz uzupełnić teksty alternatywne (<code>alt</code>) przy wymianie zdjęć produktów (F-01).</p>
+
+  <h2>Załączniki: wyniki skanów i nagłówki HTTP</h2>
+  <h3>Załącznik A — Podsumowanie skanu OWASP ZAP Baseline (G1, <code>zap-raport-po.txt</code>)</h3>
+  <pre>WARN-NEW: Missing Anti-clickjacking Header [10020] x 1
+WARN-NEW: X-Content-Type-Options Header Missing [10021] x 1
+WARN-NEW: Non-Storable Content [10049] x 6
+WARN-NEW: CSP: Failure to Define Directive with No Fallback [10055] x 12
+WARN-NEW: Permissions Policy Header Not Set [10063] x 1
+WARN-NEW: Modern Web Application [10109] x 1
+WARN-NEW: Absence of Anti-CSRF Tokens [10202] x 1
+WARN-NEW: Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] x 4
+FAIL-NEW: 0     FAIL-INPROG: 0  WARN-NEW: 8     WARN-INPROG: 0  INFO: 0 IGNORE: 0       PASS: 60</pre>
+
+  <h3>Załącznik B — Nagłówki HTTP (G2, stan pierwszy — zrzut ekranu <code>image_88783b.png</code>)</h3>
+  <pre>HTTP/1.0 301 Moved Permanently
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: geolocation=(), microphone=(), camera=()
+Content-Security-Policy: default-src 'self' 'unsafe-inline' 'unsafe-eval' data: https:; frame-ancestors 'self'; form-action 'self'; base-uri 'self';
+Location: https://fantastic-guide-9wr4r4qqxj7c776q-8080.app.github.dev/index.php?</pre>
+
+  <h3>Załącznik C — Nagłówki HTTP (G2, stan po przeładowaniu kontenera — zrzut ekranu <code>image_887840.png</code>)</h3>
+  <pre>HTTP/1.1 200 OK
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+X-Frame-Options: SAMEORIGIN
+Permissions-Policy: geolocation=(), microphone=(), camera=()
+Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self';</pre>
+
+  <h3>Załącznik D — Dowody z weryfikacji ręcznej G3 (terminal)</h3>
+  <pre>_PS_MODE_DEV_ (defines.inc.php, linia 36): define('_PS_MODE_DEV_', false);  |  _PS_ENV_: 'prod'
+Listowanie katalogów: /img/ -> 403 | /modules/ -> 403 | /themes/ -> 403 | /config/ -> 403 | /install/ -> 404 | /upload/ -> 302 (Location: ../)</pre>
+  <p style="font-size:10.5px; color:#475569;"><em>Do paczki oddania dołączono oryginalne zrzuty ekranu: wynik G2 (przed i po), DevTools Application → Cookies oraz DevTools Network → Font.</em></p>
+</article>
+</body>
+</html>

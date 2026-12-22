@@ -16,7 +16,10 @@ services:
       retries: 15
 
   shop:
-    image: prestashop/prestashop:9.0
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    image: prestashop-lab:9.0
     restart: unless-stopped
     depends_on:
       db:
@@ -28,6 +31,7 @@ services:
       - ./docker/codespaces-proxy.php:/var/www/html/codespaces-proxy.php:ro
       - ./docker/proxy.ini:/usr/local/etc/php/conf.d/99-codespaces-proxy.ini:ro
       - ./docker/parameters.php:/var/www/html/app/config/parameters.php
+      - ./docker/security-headers.conf:/etc/apache2/conf-enabled/zz-security-headers.conf:ro
     environment:
       DB_SERVER: db
       DB_NAME: prestashop
