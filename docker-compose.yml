@@ -1,32 +1,47 @@
 services:
   db:
     image: mariadb:11
+    restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: haslo1234
       MARIADB_DATABASE: prestashop
       MARIADB_USER: ps
       MARIADB_PASSWORD: haslo1234
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p\"$$MARIADB_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
 
   shop:
     image: prestashop/prestashop:9.0
+    restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
       - "8080:80"
     volumes:
+      - shop_data:/var/www/html
       - ./docker/codespaces-proxy.php:/var/www/html/codespaces-proxy.php:ro
       - ./docker/proxy.ini:/usr/local/etc/php/conf.d/99-codespaces-proxy.ini:ro
+      - ./docker/parameters.php:/var/www/html/app/config/parameters.php
     environment:
       DB_SERVER: db
       DB_NAME: prestashop
       DB_USER: ps
       DB_PASSWD: haslo1234
-      PS_INSTALL_AUTO: "1"
+      PS_INSTALL_AUTO: "0"
       PS_DOMAIN: fantastic-guide-9wr4r4qqxj7c776q-8080.app.github.dev
       PS_ENABLE_SSL: "0"
       PS_LANGUAGE: pl
       PS_COUNTRY: PL
       PS_FOLDER_ADMIN: admin-lab
-      ADMIN_MAIL: mwarszawski@edu.cdv.pl 
+      ADMIN_MAIL: mwarszawski@edu.cdv.pl
       ADMIN_PASSWD: haslo1234
-      PHP_INI_SCAN_DIR: ":/usr/local/etc/php/conf.d"
+
+volumes:
+  db_data:
+  shop_data:
